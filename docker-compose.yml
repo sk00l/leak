@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  web:
+    build: ./app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=admin
+      - FLAG=rewrite{fake-flag}
+    restart: unless-stopped
+    networks:
+      - internal
+
+  bot:
+    build: ./bot
+    environment:
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=admin
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    networks:
+      - internal
+    depends_on:
+      - web
+
+networks:
+  internal:
+    driver: bridge

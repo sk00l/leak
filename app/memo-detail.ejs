@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= memo.title %> - Memo App</title>
+    <style nonce="<%= nonce %>">
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        padding: 20px;
+      }
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #007bff;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .back-link:hover {
+        text-decoration: underline;
+      }
+      .memo-header {
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+      }
+      .memo-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+      }
+      h1 {
+        color: #333;
+        font-size: 28px;
+      }
+      .badge {
+        font-size: 14px;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-weight: normal;
+      }
+      .badge.public {
+        background: #28a745;
+        color: white;
+      }
+      .badge.private {
+        background: #6c757d;
+        color: white;
+      }
+      .memo-meta {
+        font-size: 14px;
+        color: #777;
+        margin-top: 10px;
+      }
+      .memo-content {
+        white-space: pre-wrap;
+        line-height: 1.6;
+        color: #333;
+        font-size: 16px;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 4px;
+        margin-bottom: 20px;
+      }
+      .memo-actions {
+        display: flex;
+        gap: 10px;
+      }
+      button {
+        background: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      button.delete {
+        background: #dc3545;
+      }
+      button.delete:hover {
+        background: #c82333;
+      }
+
+      /* Modal styles */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s;
+      }
+
+      .modal.show {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+      }
+
+      .modal-header h2 {
+        color: #333;
+        margin: 0;
+      }
+
+      .close-btn {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: #999;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .close-btn:hover {
+        color: #333;
+        background: none;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: bold;
+      }
+
+      .form-group input[type="text"],
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        font-family: Arial, sans-serif;
+      }
+
+      .form-group textarea {
+        resize: vertical;
+        min-height: 150px;
+      }
+
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        margin-top: 15px;
+      }
+
+      .checkbox-group input[type="checkbox"] {
+        width: auto;
+        margin-right: 8px;
+      }
+
+      .checkbox-group label {
+        margin-bottom: 0;
+        font-weight: normal;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+      }
+
+      .modal-actions button.cancel {
+        background: #6c757d;
+      }
+
+      .modal-actions button.cancel:hover {
+        background: #5a6268;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .memo-footer-container {
+        max-width: 800px;
+        margin: 20px auto 0;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 4px;
+      }
+
+      .memo-footer {
+        font-size: 12px;
+        color: #666;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a href="/" class="back-link">← Back to all memos</a>
+
+      <div class="memo-header">
+        <div class="memo-title">
+          <h1><%= memo.title %></h1>
+          <% if (memo.is_private) { %>
+          <span class="badge private">Private</span>
+          <% } else { %>
+          <span class="badge public">Public</span>
+          <% } %>
+        </div>
+        <div class="memo-meta">By: <strong><%= memo.username %></strong></div>
+      </div>
+
+      <div class="memo-content"><%- memo.content %></div>
+
+      <% if (canEdit) { %>
+      <div class="memo-actions">
+        <button id="editMemoBtn">Edit Memo</button>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Edit Memo</h2>
+          <button class="close-btn" id="closeModalBtn">&times;</button>
+        </div>
+
+        <form id="editMemoForm">
+          <input type="hidden" name="csrf_token" value="<%= csrfToken %>" />
+          <div class="form-group">
+            <label>Title:</label>
+            <input
+              type="text"
+              id="editTitle"
+              name="title"
+              value="<%= memo.title %>"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Content:</label>
+            <textarea id="editContent" name="content" required>
+<%- memo.content %></textarea
+            >
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="editPrivate" name="is_private" <%=
+            memo.is_private ? 'checked' : '' %> />
+            <label for="editPrivate">Make this memo private</label>
+          </div>
+
+          <div class="form-group">
+            <label>Footer (optional):</label>
+            <input
+              type="text"
+              id="editFooter"
+              name="footer"
+              value="<%= memo.footer || '' %>"
+              placeholder="Optional footer text"
+            />
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="cancel" id="cancelBtn">Cancel</button>
+            <button type="submit">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <% if (memo.footer) { %>
+    <div class="memo-footer-container">
+      <div class="memo-footer"><%- memo.footer %></div>
+    </div>
+    <% } %>
+
+    <script nonce="<%= nonce %>">
+      const memoId = <%= memo.id %>;
+      const modal = document.getElementById('editModal');
+
+      function openEditModal() {
+        modal.classList.add('show');
+      }
+
+      function closeEditModal() {
+        modal.classList.remove('show');
+      }
+
+      window.onclick = function(event) {
+        if (event.target === modal) {
+          closeEditModal();
+        }
+      }
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.classList.contains('show')) {
+          closeEditModal();
+        }
+      });
+
+      document.getElementById('editMemoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(e.target);
+        const title = document.getElementById('editTitle').value;
+        const content = document.getElementById('editContent').value;
+        const isPrivate = document.getElementById('editPrivate').checked;
+        const footer = document.getElementById('editFooter').value;
+        const csrfToken = formData.get('csrf_token');
+
+        try {
+          const res = await fetch(`/memo/${memoId}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ title, content, is_private: isPrivate, footer, csrf_token: csrfToken })
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            alert(data.message);
+            window.location.reload();
+          } else {
+            alert(data.error);
+          }
+        } catch (err) {
+          alert('Failed to update memo');
+        }
+      });
+
+      const editBtn = document.getElementById('editMemoBtn');
+      if (editBtn) {
+        editBtn.addEventListener('click', openEditModal);
+      }
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('cancelBtn').addEventListener('click', closeEditModal);
+    </script>
+  </body>
+</html>

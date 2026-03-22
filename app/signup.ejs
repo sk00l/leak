@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up - Memo App</title>
+    <style nonce="<%= nonce %>">
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 400px;
+        width: 100%;
+        background: white;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        margin-bottom: 30px;
+        color: #333;
+        text-align: center;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: bold;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      button {
+        width: 100%;
+        background: #28a745;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+      button:hover {
+        background: #218838;
+      }
+      .error {
+        color: #dc3545;
+        margin-top: 10px;
+        font-size: 14px;
+        text-align: center;
+      }
+      .success {
+        color: #28a745;
+        margin-top: 10px;
+        font-size: 14px;
+        text-align: center;
+      }
+      .link {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+      }
+      .link a {
+        color: #007bff;
+        text-decoration: none;
+      }
+      .link a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Sign Up</h1>
+
+      <form id="signupForm">
+        <input type="hidden" name="csrf_token" value="<%= csrfToken %>" />
+        <div class="form-group">
+          <label>Username:</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Password:</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter password"
+            required
+          />
+        </div>
+
+        <button type="submit">Sign Up</button>
+      </form>
+
+      <div id="message"></div>
+
+      <div class="link">
+        Already have an account? <a href="/login">Login</a>
+      </div>
+    </div>
+
+    <script nonce="<%= nonce %>">
+      document
+        .getElementById("signupForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const formData = new FormData(e.target);
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+          const csrfToken = formData.get("csrf_token");
+
+          try {
+            const res = await fetch("/register", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ username, password, csrf_token: csrfToken }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+              showMessage(
+                data.message + " - Redirecting to login...",
+                "success"
+              );
+              setTimeout(() => {
+                window.location.href = "/login";
+              }, 300);
+            } else {
+              showMessage(data.error, "error");
+            }
+          } catch (err) {
+            showMessage("Registration failed", "error");
+          }
+        });
+
+      function showMessage(message, type) {
+        const element = document.getElementById("message");
+        element.textContent = message;
+        element.className = type;
+      }
+    </script>
+  </body>
+</html>
